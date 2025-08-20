@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TTA: NEON · Álbum Digital</title>
+  <meta name="theme-color" content="#00ffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0A14; --panel-bg: rgba(0, 255, 255, 0.05); --border-color: rgba(0, 255, 255, 0.2);
+      --glow-color: rgba(0, 255, 255, 0.7); --accent-cyan: #00FFFF; --accent-magenta: #FF00FF;
+      --text-primary: #EAEAEA; --text-secondary: #8B97A1; --shadow: 0 0 25px rgba(0, 255, 255, 0.15);
+      --radius: 8px;
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: 1; text-shadow: 0 0 15px var(--glow-color), 0 0 25px var(--glow-color); }
+      50% { opacity: 0.95; text-shadow: 0 0 12px var(--glow-color), 0 0 20px var(--glow-color); }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    * { box-sizing: border-box; }
+    html { background-color: var(--bg); }
+    body {
+      font-family: 'Chakra Petch', sans-serif; background: var(--bg); color: var(--text-primary);
+      margin: 0; padding: 2rem; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; overflow-x: hidden;
+      background-image:
+        radial-gradient(var(--accent-cyan) 1px, transparent 1px),
+        radial-gradient(var(--accent-magenta) 1px, transparent 1px);
+      background-size: 60px 60px, 60px 60px; background-position: 0 0, 30px 30px;
+    }
+    .container { width: 100%; max-width: 1200px; position: relative; z-index: 2; }
+    .panel {
+      background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: var(--radius);
+      backdrop-filter: blur(10px); box-shadow: var(--shadow); padding: 1.5rem; animation: fadeIn 0.8s ease-out both;
+    }
+    .panel-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;
+    }
+    .panel-header h2 {
+      margin: 0; font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--accent-cyan); text-shadow: 0 0 10px var(--glow-color); animation: flicker 3s infinite;
+    }
+    .btn {
+      font-family: 'Chakra Petch', sans-serif; background: transparent; border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 0.75rem 1.5rem; border-radius: var(--radius); cursor: pointer;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s;
+    }
+    .btn:hover { background: var(--panel-bg); color: var(--accent-cyan); box-shadow: 0 0 15px var(--glow-color); transform: translateY(-3px); }
+    .btn-primary { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .btn-primary:hover { background: var(--glow-color); color: var(--bg); }
+    .btn-danger { border-color: var(--accent-magenta); color: var(--accent-magenta); }
+    .btn-danger:hover { background: rgba(255, 0, 255, 0.7); color: var(--bg); box-shadow: 0 0 15px rgba(255, 0, 255, 0.7); }
+    .btn-link { background: none; border: none; color: var(--text-secondary); padding: 0; text-decoration: underline; cursor: pointer; font-size: 0.9rem; }
+    .btn-link:hover { color: var(--accent-cyan); }
+    .input-field { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 0.75rem 1rem; color: var(--text-primary); font-family: 'Chakra Petch', sans-serif; font-size: 1rem; transition: all 0.3s; }
+    .input-field:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 15px var(--glow-color); }
+    .site-header { position: relative; text-align: center; margin-bottom: 2rem; animation: fadeIn 0.5s ease-out; }
+    .site-header h1 { font-size: 2.5rem; font-weight: 700; color: var(--accent-cyan); text-shadow: 0 0 15px var(--glow-color), 0 0 25px var(--glow-color); margin: 0; text-transform: uppercase; letter-spacing: 4px; animation: flicker 2s infinite alternate; }
+    #lang-switcher { position: absolute; top: 0; right: 0; display: flex; gap: 0.5rem; }
+    .btn-lang { background: none; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.25rem 0.5rem; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
+    .btn-lang.active { background: var(--accent-cyan); color: var(--bg); border-color: var(--accent-cyan); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+    .menu-card { padding: 1.5rem; border: 1px solid var(--border-color); border-radius: var(--radius); text-align: center; cursor: pointer; transition: all 0.3s; }
+    .menu-card:hover { transform: translateY(-10px) scale(1.03); background: var(--panel-bg); box-shadow: var(--shadow); }
+    .menu-card .icon { font-size: 2.5rem; color: var(--accent-cyan); margin-bottom: 1rem; }
+    .menu-card h3 { margin: 0 0 0.5rem 0; font-size: 1.2rem; text-transform: uppercase; }
+    .menu-card p { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .photo-cell { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border-color); cursor: pointer; transition: all 0.3s; }
+    .photo-cell:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--glow-color); }
+    .photo-cell img { width: 100%; height: 200px; object-fit: cover; display: block; transition: filter 0.3s; }
+    .photo-cell:hover img { filter: brightness(0.7); }
+    .photo-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 0.5rem; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); opacity: 0; transition: opacity 0.3s; }
+    .photo-cell:hover .photo-overlay { opacity: 1; }
+    .photo-overlay .actions { display: flex; gap: 0.5rem; }
+    .photo-overlay .btn { padding: 0.5rem; font-size: 0.8rem; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10, 10, 20, 0.8); backdrop-filter: blur(10px); z-index: 999; padding: 2rem; }
+    .modal.is-open { display: flex; }
+    .modal-content { position: relative; background: var(--panel-bg); border: 1px solid var(--accent-cyan); box-shadow: 0 0 40px var(--glow-color); border-radius: var(--radius); padding: 1rem; max-width: 90vw; max-height: 90vh; }
+    .modal-content img { display: block; max-width: 100%; max-height: calc(90vh - 6rem); border-radius: var(--radius); }
+    .modal-close-btn { position: absolute; top: 1rem; right: 1rem; }
+    #cam-container { background: #000; border-radius: var(--radius); border: 1px solid var(--border-color); overflow: hidden; margin-bottom: 1rem; }
+    #cam-container video { display: block; width: 100%; }
+    .status-msg { min-height: 20px; margin-top: 1rem; color: var(--text-secondary); text-align: center; }
+    .hidden { display: none !important; }
+    .spaced-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+    footer { text-align: center; margin-top: 3rem; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <h1>TTA: NEON</h1>
+      <div id="lang-switcher">
+        <button class="btn-lang" data-lang="es">ES</button>
+        <button class="btn-lang" data-lang="en">EN</button>
+      </div>
+    </header>
+
+    <main id="app-root">
+      <!-- VISTA: AUTENTICACIÓN -->
+      <section id="view-auth" class="panel" style="max-width: 500px; margin: auto;">
+        <div class="panel-header"><h2 id="auth-title" data-lang-key="authTitleLock">SISTEMA BLOQUEADO</h2></div>
+        <div class="panel-body">
+          <p class="text-secondary" style="text-align: center; margin-bottom: 1.5rem;" data-lang-key="authPrompt">Se requiere contraseña para acceder al sistema.</p>
+          <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+            <input type="password" id="auth-input" class="input-field" data-lang-key="authPlaceholder">
+            <button id="auth-toggle-visibility" class="btn">👁</button>
+          </div>
+          <button id="auth-submit" class="btn btn-primary" style="width: 100%;"></button>
+          <div id="auth-msg" class="status-msg"></div>
+          <div style="text-align: center; margin-top: 1rem;">
+            <button id="auth-reset" class="btn-link" data-lang-key="authReset">¿Olvidaste la contraseña? Resetear sistema</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: MENÚ PRINCIPAL -->
+      <section id="view-menu" class="panel hidden">
+        <div class="panel-header"><h2 data-lang-key="menuTitle">MENÚ PRINCIPAL</h2></div>
+        <div class="panel-body">
+          <div class="menu-grid">
+            <div id="nav-camera" class="menu-card" tabindex="0">
+              <div class="icon">📷</div><h3 data-lang-key="menuCameraTitle">Módulo de Captura</h3><p data-lang-key="menuCameraDesc">Activa la cámara y captura nuevas entradas.</p>
+            </div>
+            <div id="nav-album" class="menu-card" tabindex="0">
+              <div class="icon">🖼️</div><h3 data-lang-key="menuAlbumTitle">Galería de Datos</h3><p data-lang-key="menuAlbumDesc">Visualiza, gestiona y sube entradas.</p>
+            </div>
+            <div id="nav-security" class="menu-card" tabindex="0">
+              <div class="icon">🔑</div><h3 data-lang-key="menuSecurityTitle">Seguridad</h3><p data-lang-key="menuSecurityDesc">Gestiona contraseñas y cierra sesión.</p>
+            </div>
+            <!-- MÁS INFORMACIÓN AÑADIDO AL MENÚ -->
+            <div id="nav-info" class="menu-card" tabindex="0">
+              <div class="icon">ℹ️</div><h3 data-lang-key="menuInfoTitle">Más Información</h3><p data-lang-key="menuInfoDesc">Conoce más sobre este proyecto.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- VISTA: MÁS INFORMACIÓN (NUEVA SECCIÓN) -->
+      <section id="view-info" class="panel hidden">
+        <div class="panel-header"><h2 data-lang-key="infoTitle">Más Información</h2></div>
+        <div class="panel-body" style="line-height: 1.8; color: var(--text-primary);">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 1rem;" data-lang-key="infoProjectTitle">🎤 Presentación de mi proyecto: Álbum Digital</h3>
+          
+          <h4 data-lang-key="infoIntroTitle" style="color: var(--accent-cyan);">Introducción:</h4>
+          <p data-lang-key="infoIntroText" style="color: var(--text-secondary); margin-bottom: 1rem;">El proyecto nació porque muchas veces olvidamos cosas importantes, tareas o recuerdos, y no tenemos un lugar rápido donde guardarlos. Por eso desarrollé un álbum digital que sirve como espacio visual para no olvidar lo esencial.</p>
+          
+          <h4 data-lang-key="infoObjectiveTitle" style="color: var(--accent-cyan);">Objetivo principal:</h4>
+          <p data-lang-key="infoObjectiveText" style="color: var(--text-secondary); margin-bottom: 1rem;">Crear una herramienta donde se puedan subir fotos o imágenes y tenerlas siempre visibles, para recordar tareas, actividades o momentos importantes.</p>
+          
+          <h4 data-lang-key="infoDescTitle" style="color: var(--accent-cyan);">Descripción del proyecto:</h4>
+          <p data-lang-key="infoDescText" style="color: var(--text-secondary);">Mi álbum digital incluye:</p>
+          <ul style="list-style-type: square; padding-left: 20px; margin-bottom: 1rem; color: var(--text-secondary);">
+            <li data-lang-key="infoDescItem1">Una interfaz sencilla y llamativa.</li>
+            <li data-lang-key="infoDescItem2">La posibilidad de subir y visualizar imágenes.</li>
+            <li data-lang-key="infoDescItem3">Opciones para copiar las fotos fácilmente y usarlas en otros espacios.</li>
+            <li data-lang-key="infoDescItem4">(En una siguiente versión se podrá agregar también la opción de enviar directamente las imágenes).</li>
+          </ul>
+
+          <h4 data-lang-key="infoBenefitsTitle" style="color: var(--accent-cyan);">Beneficios:</h4>
+          <ul style="list-style-type: square; padding-left: 20px; margin-bottom: 1rem; color: var(--text-secondary);">
+            <li data-lang-key="infoBenefitsItem1">Sirve como recordatorio visual para no olvidar.</li>
+            <li data-lang-key="infoBenefitsItem2">Facilita la organización de fotos, tareas o apuntes importantes.</li>
+            <li data-lang-key="infoBenefitsItem3">Es práctico, moderno y pensado para estudiantes.</li>
+          </ul>
+          
+          <h4 data-lang-key="infoConclusionTitle" style="color: var(--accent-cyan);">Conclusión:</h4>
+          <p data-lang-key="infoConclusionText" style="color: var(--text-secondary); margin-bottom: 1.5rem;">Este álbum digital funciona como una memoria visual que ayuda a recordar y organizar lo importante, evitando que se nos olvide.</p>
+
+          <button id="info-back" class="btn" data-lang-key="btnBack">⬅ Volver</button>
+        </div>
+      </section>
+
+      <!-- VISTA: CÁMARA -->
+      <section id="view-camera" class="panel hidden">
+        <div class="panel-header"><h2 data-lang-key="cameraTitle">Módulo de Captura</h2></div>
+        <div class="panel-body" style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; @media(min-width: 800px){grid-template-columns: 2fr 1fr;}">
+          <div>
+            <div id="cam-container"><video id="cam-preview" playsinline autoplay muted></video><canvas id="cam-canvas" class="hidden"></canvas></div>
+            <div class="spaced-controls">
+                <button id="cam-toggle" class="btn btn-primary" data-lang-key="cameraActivate">▶ Activar</button>
+                <button id="cam-capture" class="btn" data-lang-key="cameraCapture">● Capturar</button>
+                <button id="cam-flip" class="btn" data-lang-key="cameraFlip">↺ Girar</button>
+                <button id="cam-back" class="btn" data-lang-key="btnBack">⬅ Volver</button>
+            </div>
+          </div>
+          <div>
+            <h4 data-lang-key="cameraAlbumLabel">Guardar en Álbum:</h4>
+            <select id="album-select-cam" class="input-field" style="width: 100%; margin-bottom: 1rem;"></select>
+            <button id="add-album-cam" class="btn" style="width: 100%;" data-lang-key="btnAddAlbum">+ Nuevo Álbum</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: ÁLBUM/GALERÍA -->
+      <section id="view-album" class="panel hidden">
+        <div class="panel-header"><h2 data-lang-key="albumTitle">Galería de Datos</h2></div>
+        <div class="panel-body">
+          <div class="spaced-controls" style="margin-bottom: 1.5rem;">
+            <select id="album-select-gallery" class="input-field" style="flex-grow: 1; min-width: 150px;"></select>
+            <input type="file" id="file-upload-input" class="hidden" accept="image/*">
+            <button id="upload-btn" class="btn" data-lang-key="btnUpload">Subir</button>
+            <button id="clear-album-btn" class="btn btn-danger" data-lang-key="btnDeleteAlbum">Borrar Álbum</button>
+            <button id="album-back" class="btn" data-lang-key="btnBack">⬅ Volver</button>
+          </div>
+          <div id="gallery-grid" class="gallery-grid"></div>
+          <p id="gallery-empty-msg" class="status-msg hidden" data-lang-key="albumEmpty">Álbum vacío. Empieza capturando o subiendo datos.</p>
+        </div>
+      </section>
+      
+      <!-- VISTA: SEGURIDAD -->
+      <section id="view-security" class="panel hidden">
+        <div class="panel-header"><h2 data-lang-key="securityTitle">Seguridad</h2></div>
+        <div class="panel-body" style="max-width: 500px;">
+          <input type="password" id="new-pass-input" class="input-field" data-lang-key="securityPlaceholder">
+          <div class="spaced-controls" style="margin-top: 1rem;">
+            <button id="change-pass-btn" class="btn btn-primary" data-lang-key="btnUpdate">Actualizar</button>
+            <button id="logout-btn" class="btn btn-danger" data-lang-key="btnLogout">Cerrar Sesión</button>
+            <button id="security-back" class="btn" data-lang-key="btnBack">⬅ Volver</button>
+          </div>
+          <div id="security-msg" class="status-msg"></div>
+        </div>
+      </section>
+    </main>
+    <footer><p id="footer-text" data-lang-key="footerText">TTA: NEON INTERFACE // STATUS: NOMINAL</p></footer>
+  </div>
+
+  <!-- MODAL VISOR -->
+  <div id="modal-viewer" class="modal">
+    <div class="modal-content">
+      <img id="modal-img" src="" alt="Vista ampliada">
+      <button id="modal-close-btn" class="btn btn-danger modal-close-btn">X</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const translations = {
+        es: {
+          authTitleLock: "SISTEMA BLOQUEADO", authTitleCreate: "CREAR CONTRASEÑA", authPrompt: "Se requiere contraseña para acceder al sistema.", authPlaceholder: "Introducir contraseña...", authSubmitAccess: "ACCEDER", authSubmitSave: "GUARDAR Y ENTRAR", authReset: "¿Olvidaste la contraseña? Resetear sistema", authDenied: "Acceso Denegado.", authMinLength: "La contraseña debe tener al menos 4 caracteres.",
+          menuTitle: "MENÚ PRINCIPAL", menuCameraTitle: "Módulo de Captura", menuCameraDesc: "Activa la cámara y captura nuevas entradas.", menuAlbumTitle: "Galería de Datos", menuAlbumDesc: "Visualiza, gestiona y sube entradas.", menuSecurityTitle: "Seguridad", menuSecurityDesc: "Gestiona contraseñas y cierra sesión.", menuInfoTitle: "Más Información", menuInfoDesc: "Conoce más sobre este proyecto.",
+          cameraTitle: "Módulo de Captura", cameraActivate: "▶ Activar", cameraDeactivate: "■ Desactivar", cameraCapture: "● Capturar", cameraFlip: "↺ Girar", btnBack: "⬅ Volver", cameraAlbumLabel: "Guardar en Álbum:", btnAddAlbum: "+ Nuevo Álbum",
+          albumTitle: "Galería de Datos", btnUpload: "Subir", btnDeleteAlbum: "Borrar Álbum", albumEmpty: "Álbum vacío. Empieza capturando o subiendo datos.",
+          securityTitle: "Seguridad", securityPlaceholder: "Nueva contraseña (mín. 4 caracteres)", btnUpdate: "Actualizar", btnLogout: "Cerrar Sesión",
+          infoTitle: "Más Información", infoProjectTitle: "🎤 Presentación de mi proyecto: Álbum Digital", infoIntroTitle: "Introducción:", infoIntroText: "El proyecto nació porque muchas veces olvidamos cosas importantes, tareas o recuerdos, y no tenemos un lugar rápido donde guardarlos. Por eso desarrollé un álbum digital que sirve como espacio visual para no olvidar lo esencial.", infoObjectiveTitle: "Objetivo principal:", infoObjectiveText: "Crear una herramienta donde se puedan subir fotos o imágenes y tenerlas siempre visibles, para recordar tareas, actividades o momentos importantes.", infoDescTitle: "Descripción del proyecto:", infoDescText: "Mi álbum digital incluye:", infoDescItem1: "Una interfaz sencilla y llamativa.", infoDescItem2: "La posibilidad de subir y visualizar imágenes.", infoDescItem3: "Opciones para copiar las fotos fácilmente y usarlas en otros espacios.", infoDescItem4: "(En una siguiente versión se podrá agregar también la opción de enviar directamente las imágenes).", infoBenefitsTitle: "Beneficios:", infoBenefitsItem1: "Sirve como recordatorio visual para no olvidar.", infoBenefitsItem2: "Facilita la organización de fotos, tareas o apuntes importantes.", infoBenefitsItem3: "Es práctico, moderno y pensado para estudiantes.", infoConclusionTitle: "Conclusión:", infoConclusionText: "Este álbum digital funciona como una memoria visual que ayuda a recordar y organizar lo importante, evitando que se nos olvide.",
+          footerText: "TTA: NEON INTERFACE // ESTADO: NOMINAL",
+          alertPassReset: "Contraseña reseteada. Ahora puedes crear una nueva.", alertCamError: "No se pudo acceder a la cámara. Revisa los permisos.", alertCamFirst: "Activa la cámara primero.", alertPhotoSaved: "Foto guardada en", alertAlbumExists: "Ya existe un álbum con ese nombre.", alertPassUpdated: "Contraseña actualizada correctamente.",
+          confirmReset: "¿Seguro que quieres resetear tu contraseña? Tus fotos no se borrarán.", confirmDeletePhoto: "¿Eliminar esta foto?", confirmDeleteAlbum: "¿Seguro que quieres eliminar el álbum completo? Esta acción no se puede deshacer.", promptNewAlbum: "Introduce el nombre del nuevo álbum:"
+        },
+        en: {
+          authTitleLock: "SYSTEM LOCK", authTitleCreate: "CREATE PASSCODE", authPrompt: "Password required for system access.", authPlaceholder: "Enter Passcode...", authSubmitAccess: "ACCESS", authSubmitSave: "SAVE & ENTER", authReset: "Forgot Passcode? Reset System", authDenied: "Access Denied.", authMinLength: "Passcode must be at least 4 characters.",
+          menuTitle: "MAIN MENU", menuCameraTitle: "Capture Module", menuCameraDesc: "Activate camera and capture new entries.", menuAlbumTitle: "Data Gallery", menuAlbumDesc: "View, manage and upload entries.", menuSecurityTitle: "Security", menuSecurityDesc: "Manage passcodes and log out.", menuInfoTitle: "More Information", menuInfoDesc: "Learn more about this project.",
+          cameraTitle: "Capture Module", cameraActivate: "▶ Activate", cameraDeactivate: "■ Deactivate", cameraCapture: "● Capture", cameraFlip: "↺ Flip", btnBack: "⬅ Back", cameraAlbumLabel: "Save to Album:", btnAddAlbum: "+ New Album",
+          albumTitle: "Data Gallery", btnUpload: "Upload", btnDeleteAlbum: "Delete Album", albumEmpty: "Album empty. Begin by capturing or uploading data.",
+          securityTitle: "Security", securityPlaceholder: "New Passcode (min. 4 chars)", btnUpdate: "Update", btnLogout: "Log Out",
+          infoTitle: "More Information", infoProjectTitle: "🎤 My Project Presentation: Digital Album", infoIntroTitle: "Introduction:", infoIntroText: "This project was born because we often forget important things, tasks, or memories, and lack a quick place to store them. That's why I developed a digital album that serves as a visual space to not forget the essentials.", infoObjectiveTitle: "Main Objective:", infoObjectiveText: "To create a tool where you can upload and always have photos or images visible, to remember tasks, activities, or important moments.", infoDescTitle: "Project Description:", infoDescText: "My digital album includes:", infoDescItem1: "A simple and appealing interface.", infoDescItem2: "The ability to upload and view images.", infoDescItem3: "Options to easily copy photos for use elsewhere.", infoDescItem4: "(A future version may also include an option to send images directly).", infoBenefitsTitle: "Benefits:", infoBenefitsItem1: "It serves as a visual reminder to not forget.", infoBenefitsItem2: "It facilitates the organization of important photos, tasks, or notes.", infoBenefitsItem3: "It is practical, modern, and designed for students.", infoConclusionTitle: "Conclusion:", infoConclusionText: "This digital album functions as a visual memory that helps to remember and organize what's important, preventing it from being forgotten.",
+          footerText: "TTA: NEON INTERFACE // STATUS: NOMINAL",
+          alertPassReset: "Passcode has been reset. You can now create a new one.", alertCamError: "Could not access the camera. Check permissions.", alertCamFirst: "Activate camera first.", alertPhotoSaved: "Photo saved to", alertAlbumExists: "An album with that name already exists.", alertPassUpdated: "Passcode updated successfully.",
+          confirmReset: "Are you sure you want to reset your passcode? Your photos will be safe.", confirmDeletePhoto: "Delete this photo?", confirmDeleteAlbum: "Are you sure you want to delete the entire album? This cannot be undone.", promptNewAlbum: "Enter new album name:"
+        }
+      };
+
+      const KEY_ALBUMS = 'tta-neon-albums-v2'; const KEY_PASS = 'tta-neon-pass-v2'; const KEY_LANG = 'tta-neon-lang-v2';
+      let state = { albums: {}, selectedAlbum: 'Mainframe' };
+      let currentLang = 'es'; let camStream = null; let camFacingMode = 'environment';
+
+      // --- Selectores del DOM ---
+      const views = { auth: document.getElementById('view-auth'), menu: document.getElementById('view-menu'), camera: document.getElementById('view-camera'), album: document.getElementById('view-album'), security: document.getElementById('view-security'), info: document.getElementById('view-info') };
+      const auth = { title: document.getElementById('auth-title'), input: document.getElementById('auth-input'), toggle: document.getElementById('auth-toggle-visibility'), submit: document.getElementById('auth-submit'), msg: document.getElementById('auth-msg'), reset: document.getElementById('auth-reset') };
+      const nav = { camera: document.getElementById('nav-camera'), album: document.getElementById('nav-album'), security: document.getElementById('nav-security'), info: document.getElementById('nav-info'), back: { cam: document.getElementById('cam-back'), album: document.getElementById('album-back'), security: document.getElementById('security-back'), info: document.getElementById('info-back') } };
+      const cam = { preview: document.getElementById('cam-preview'), canvas: document.getElementById('cam-canvas'), toggleBtn: document.getElementById('cam-toggle'), captureBtn: document.getElementById('cam-capture'), flipBtn: document.getElementById('cam-flip'), albumSelect: document.getElementById('album-select-cam'), addAlbumBtn: document.getElementById('add-album-cam') };
+      const gallery = { grid: document.getElementById('gallery-grid'), emptyMsg: document.getElementById('gallery-empty-msg'), albumSelect: document.getElementById('album-select-gallery'), uploadBtn: document.getElementById('upload-btn'), fileInput: document.getElementById('file-upload-input'), clearBtn: document.getElementById('clear-album-btn') };
+      const security = { newPassInput: document.getElementById('new-pass-input'), changePassBtn: document.getElementById('change-pass-btn'), logoutBtn: document.getElementById('logout-btn'), msg: document.getElementById('security-msg') };
+      const modal = { viewer: document.getElementById('modal-viewer'), img: document.getElementById('modal-img'), closeBtn: document.getElementById('modal-close-btn') };
+
+      const saveState = () => localStorage.setItem(KEY_ALBUMS, JSON.stringify(state));
+      const loadState = () => { const stored = localStorage.getItem(KEY_ALBUMS); if (stored) state = JSON.parse(stored); if (!state.albums || Object.keys(state.albums).length === 0) { state.albums = { 'Mainframe': [] }; state.selectedAlbum = 'Mainframe'; seedDemoData(); } };
+      const showView = (viewId) => { Object.values(views).forEach(v => v.classList.add('hidden')); if (views[viewId]) views[viewId].classList.remove('hidden'); };
+      
+      const updateUI = (lang) => {
+          currentLang = lang; localStorage.setItem(KEY_LANG, lang); document.documentElement.lang = lang;
+          const strings = translations[lang];
+          document.querySelectorAll('[data-lang-key]').forEach(el => { const key = el.dataset.langKey; if (strings[key]) { if (el.tagName === 'INPUT') el.placeholder = strings[key]; else el.textContent = strings[key]; } });
+          document.querySelectorAll('.btn-lang').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang)); setupAuthUI();
+      };
+
+      const setupAuthUI = () => {
+        const pass = localStorage.getItem(KEY_PASS); const strings = translations[currentLang];
+        if (pass) { auth.title.textContent = strings.authTitleLock; auth.submit.textContent = strings.authSubmitAccess; } else { auth.title.textContent = strings.authTitleCreate; auth.submit.textContent = strings.authSubmitSave; }
+        auth.input.value = ''; auth.msg.textContent = '';
+      };
+      
+      auth.toggle.addEventListener('click', () => { auth.input.type = auth.input.type === 'password' ? 'text' : 'password'; });
+      const handleLogin = () => {
+        const pass = localStorage.getItem(KEY_PASS); const input = auth.input.value;
+        if (pass) {
+          if (input === pass) showView('menu');
+          else { auth.msg.textContent = translations[currentLang].authDenied; views.auth.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-10px)'}, {transform: 'translateX(10px)'}, {transform: 'translateX(0)'}], {duration: 300}); }
+        } else {
+          if (input.length < 4) { auth.msg.textContent = translations[currentLang].authMinLength; return; }
+          localStorage.setItem(KEY_PASS, input); showView('menu');
+        }
+      };
+      auth.submit.addEventListener('click', handleLogin);
+      auth.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleLogin(); });
+      auth.reset.addEventListener('click', () => { if (confirm(translations[currentLang].confirmReset)) { localStorage.removeItem(KEY_PASS); alert(translations[currentLang].alertPassReset); location.reload(); } });
+      
+      document.getElementById('lang-switcher').addEventListener('click', (e) => { if (e.target.matches('.btn-lang')) { const lang = e.target.dataset.lang; if (lang !== currentLang) updateUI(lang); } });
+
+      nav.camera.addEventListener('click', () => showView('camera'));
+      nav.album.addEventListener('click', () => { renderGallery(); showView('album'); });
+      nav.security.addEventListener('click', () => showView('security'));
+      nav.info.addEventListener('click', () => showView('info')); // Evento para nueva sección
+      Object.values(nav.back).forEach(btn => btn.addEventListener('click', () => { stopCamera(); showView('menu'); }));
+      
+      const stopCamera = () => { if(camStream) camStream.getTracks().forEach(track => track.stop()); camStream = null; cam.toggleBtn.textContent = translations[currentLang].cameraActivate; };
+      const startCamera = async () => { stopCamera(); try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacingMode } }); cam.preview.srcObject = camStream; cam.toggleBtn.textContent = translations[currentLang].cameraDeactivate; } catch(err) { console.error("Camera Error:", err); alert(translations[currentLang].alertCamError); } };
+      cam.toggleBtn.addEventListener('click', () => camStream ? stopCamera() : startCamera());
+      cam.flipBtn.addEventListener('click', () => { camFacingMode = camFacingMode === 'user' ? 'environment' : 'user'; if(camStream) startCamera(); });
+      cam.captureBtn.addEventListener('click', () => {
+          if(!camStream) return alert(translations[currentLang].alertCamFirst);
+          const v = cam.preview; cam.canvas.width = v.videoWidth; cam.canvas.height = v.videoHeight;
+          cam.canvas.getContext('2d').drawImage(v, 0, 0);
+          state.albums[state.selectedAlbum].push({ id: Date.now(), dataUrl: cam.canvas.toDataURL('image/jpeg', 0.9) });
+          saveState(); alert(`${translations[currentLang].alertPhotoSaved} "${state.selectedAlbum}"`);
+      });
+      
+      const updateAlbumSelects = () => { const names = Object.keys(state.albums); [cam.albumSelect, gallery.albumSelect].forEach(sel => { sel.innerHTML = ''; names.forEach(n => { const opt = document.createElement('option'); opt.value = opt.textContent = n; sel.appendChild(opt); }); sel.value = state.selectedAlbum; }); };
+      const createNewAlbum = () => { const name = prompt(translations[currentLang].promptNewAlbum); if (name && !state.albums[name]) { state.albums[name] = []; state.selectedAlbum = name; saveState(); updateAlbumSelects(); } else if(name) { alert(translations[currentLang].alertAlbumExists); } };
+      cam.addAlbumBtn.addEventListener('click', createNewAlbum);
+      [cam.albumSelect, gallery.albumSelect].forEach(sel => { sel.addEventListener('change', (e) => { state.selectedAlbum = e.target.value; if(!views.album.classList.contains('hidden')) renderGallery(); }); });
+
+      const renderGallery = () => {
+          const photos = state.albums[state.selectedAlbum] || []; gallery.grid.innerHTML = ''; gallery.emptyMsg.classList.toggle('hidden', photos.length > 0);
+          photos.slice().reverse().forEach(photo => {
+              const cell = document.createElement('div'); cell.className = 'photo-cell';
+              cell.innerHTML = `<img src="${photo.dataUrl}" alt="Photo"><div class="photo-overlay"><div class="actions"><button class="btn btn-danger delete-btn">X</button></div></div>`;
+              cell.addEventListener('click', () => openModal(photo.dataUrl));
+              cell.querySelector('.delete-btn').addEventListener('click', (e) => {
+                  e.stopPropagation(); if(confirm(translations[currentLang].confirmDeletePhoto)) { state.albums[state.selectedAlbum] = state.albums[state.selectedAlbum].filter(p => p.id !== photo.id); saveState(); renderGallery(); }
+              });
+              gallery.grid.appendChild(cell);
+          });
+      };
+      
+      gallery.uploadBtn.addEventListener('click', () => gallery.fileInput.click());
+      gallery.fileInput.addEventListener('change', (e) => { const file = e.target.files[0]; if(file) { const reader = new FileReader(); reader.onload = (ev) => { state.albums[state.selectedAlbum].push({ id: Date.now(), dataUrl: ev.target.result }); saveState(); renderGallery(); }; reader.readAsDataURL(file); } });
+      gallery.clearBtn.addEventListener('click', () => { if (confirm(translations[currentLang].confirmDeleteAlbum.replace('el álbum completo', `el álbum completo "${state.selectedAlbum}"`))) { delete state.albums[state.selectedAlbum]; if (Object.keys(state.albums).length === 0) state.albums['Mainframe'] = []; state.selectedAlbum = Object.keys(state.albums)[0]; saveState(); updateAlbumSelects(); renderGallery(); } });
+
+      const openModal = (src) => { modal.img.src = src; modal.viewer.classList.add('is-open'); };
+      const closeModal = () => modal.viewer.classList.remove('is-open');
+      modal.closeBtn.addEventListener('click', closeModal);
+      modal.viewer.addEventListener('click', (e) => { if (e.target === modal.viewer) closeModal(); });
+
+      security.changePassBtn.addEventListener('click', () => { const newPass = security.newPassInput.value; if(newPass.length < 4) { security.msg.textContent = translations[currentLang].authMinLength; return; } localStorage.setItem(KEY_PASS, newPass); security.newPassInput.value = ''; security.msg.textContent = translations[currentLang].alertPassUpdated; });
+      security.logoutBtn.addEventListener('click', () => { stopCamera(); showView('auth'); });
+
+      const seedDemoData = () => {
+        const createPlaceholder = (text) => {
+            const c = document.createElement('canvas'); c.width = 400; c.height = 400; const ctx = c.getContext('2d');
+            const grad = ctx.createLinearGradient(0,0,400,400); grad.addColorStop(0, '#0A0A14'); grad.addColorStop(1, '#1A1A24');
+            ctx.fillStyle = grad; ctx.fillRect(0,0,400,400); ctx.strokeStyle = 'rgba(0, 255, 255, 0.3)'; ctx.lineWidth = 1;
+            for(let i = 0; i < 400; i += 20) { ctx.moveTo(i,0); ctx.lineTo(i,400); ctx.moveTo(0,i); ctx.lineTo(400,i); } ctx.stroke();
+            ctx.fillStyle = '#00FFFF'; ctx.font = 'bold 30px "Chakra Petch"'; ctx.textAlign = 'center'; ctx.shadowColor = '#00FFFF'; ctx.shadowBlur = 10; ctx.fillText(text, 200, 200); return c.toDataURL();
+        };
+        if(state.albums['Mainframe'] && state.albums['Mainframe'].length === 0) {
+            state.albums['Mainframe'].push({id: Date.now()-1000, dataUrl: createPlaceholder('SISTEMA LISTO')});
+            state.albums['Mainframe'].push({id: Date.now()-2000, dataUrl: createPlaceholder('ESPERANDO DATOS')});
+        } saveState();
+      };
+      
+      const init = () => { const savedLang = localStorage.getItem(KEY_LANG) || 'es'; loadState(); updateAlbumSelects(); updateUI(savedLang); showView('auth'); };
+      init();
+    });
+  </script>
+</body>
+</html>
